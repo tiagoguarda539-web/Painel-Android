@@ -70,14 +70,18 @@ class MainActivity : AppCompatActivity() {
         checkAllPermissions()
     }
 
+    // Mudei a checagem aqui para aceitar o formato do seu aparelho
+    private fun isAccessibilityEnabled(): Boolean {
+        val enabledServices = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+        return enabledServices.contains(packageName, ignoreCase = true)
+    }
+
     private fun checkAllPermissions() {
         val missing = mutableListOf<String>()
 
         if (!Settings.canDrawOverlays(this)) missing.add("Overlay")
         
-        val accEnabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-            ?.contains(packageName + "/.AimService") == true
-        if (!accEnabled) missing.add("Acessibilidade")
+        if (!isAccessibilityEnabled()) missing.add("Acessibilidade")
 
         if (!checkShizuku()) missing.add("Shizuku")
 
@@ -103,10 +107,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val accEnabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-            ?.contains(packageName + "/.AimService") == true
-        if (!accEnabled) {
-            Toast.makeText(this, "Ative o AimService na lista", Toast.LENGTH_SHORT).show()
+        if (!isAccessibilityEnabled()) {
+            Toast.makeText(this, "Ative o Lunar Menu na lista", Toast.LENGTH_SHORT).show()
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             return
         }
